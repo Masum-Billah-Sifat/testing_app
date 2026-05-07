@@ -1,22 +1,51 @@
-import { mockRequests } from "../data/mockRequests";
-import type { TutorRequest } from "../types/tutor";
+// import { mockRequests } from "../data/mockRequests";
+// import type { TutorRequest } from "../types/tutor";
 
-function wait(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+// function wait(ms: number) {
+//   return new Promise((resolve) => setTimeout(resolve, ms));
+// }
+
+// export async function getTutorRequests(): Promise<TutorRequest[]> {
+//   await wait(800);
+
+//   return mockRequests;
+// }
+
+// export async function getTutorRequestById(
+//   id: string,
+// ): Promise<TutorRequest | null> {
+//   await wait(500);
+
+//   const request = mockRequests.find((item) => item.id === id);
+
+//   return request ?? null;
+// }
+
+import type { TutorRequest } from "../types/tutor";
+import { apiClient } from "./apiClient";
 
 export async function getTutorRequests(): Promise<TutorRequest[]> {
-  await wait(800);
+  const response = await apiClient.get<TutorRequest[]>("/tutor-requests");
 
-  return mockRequests;
+  if (!response.success) {
+    throw new Error(response.error.message);
+  }
+
+  return response.data;
 }
 
 export async function getTutorRequestById(
   id: string,
 ): Promise<TutorRequest | null> {
-  await wait(500);
+  const response = await apiClient.get<TutorRequest>(`/tutor-requests/${id}`);
 
-  const request = mockRequests.find((item) => item.id === id);
+  if (!response.success) {
+    if (response.error.code === "NOT_FOUND") {
+      return null;
+    }
 
-  return request ?? null;
+    throw new Error(response.error.message);
+  }
+
+  return response.data;
 }
